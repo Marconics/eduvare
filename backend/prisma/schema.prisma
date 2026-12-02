@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Papel {
+  ALUNO
+  PROFESSOR
+  ADMIN
+}
+
+enum TipoMaterial {
+  PDF
+  SLIDES
+  CODIGO
+  IMAGEM
+  OUTRO
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  email     String   @unique
+  ra        String?  @unique
+  senhaHash String
+  papel     Papel    @default(ALUNO)
+  curso     String?
+  turma     String?
+  criadoEm  DateTime @default(now())
+
+  disciplinasLecionadas Disciplina[]
+  matriculas            Matricula[]
+  progressos            ProgressoAula[]
+  topicos               Topico[]
+  respostas             Resposta[]
+}
+
+model Disciplina {
+  id          Int    @id @default(autoincrement())
+  nome        String
+  cor         String @default("#0f4c81")
+  totalAulas  Int    @default(40)
+  professorId Int?
+
+  professor  Usuario?    @relation(fields: [professorId], references: [id], onDelete: SetNull)
+  aulas      Aula[]
+  materiais  Material[]
+  matriculas Matricula[]
+  eventos    Evento[]
+  topicos    Topico[]
+}
+
+model Matricula {
+  id           Int @id @default(autoincrement())
+  usuarioId    Int
+  disciplinaId Int
+  faltas       Int @default(0)
+
+  usuario    Usuario    @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  disciplina Disciplina @relation(fields: [disciplinaId], references: [id], onDelete: Cascade)
+  notas      Nota[]
+
+  @@unique([usuarioId, disciplinaId])
+}
+
+model Nota {
+  id          Int   @id @default(autoincrement())
+  matriculaId Int
+  bimestre    Int
+  valor       Float
+
+  matricula Matricula @relation(fields: [matriculaId], references: [id], onDelete: Cascade)
+
+  @@unique([matriculaId, bimestre])
+}
+
+model Aula {
+  id           Int     @id @default(autoincrement())
+  disciplinaId Int
+  titulo       String
+  duracao      String
+  youtube      String?
+  ordem        Int     @default(0)
+
+  disciplina Disciplina      @relation(fields: [disciplinaId], references: [id], onDelete: Cascade)
+  progressos ProgressoAula[]
+}
+
+model ProgressoAula {
+  id           Int      @id @default(autoincrement())
+  usuarioId    Int
+  aulaId       Int
+  concluida    Boolean  @default(false)
+  anotacao     String?
+  atualizadoEm DateTime @updatedAt
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  aula    Aula    @relation(fields: [aulaId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, aulaId])
+}
+
+model Material {
+  id           Int          @id @default(autoincrement())
+  disciplinaId Int
+  titulo       String
+  tipo         TipoMaterial @default(PDF)
+  url          String?
+  tamanho      String?
+  criadoEm     DateTime     @default(now())
+
+  disciplina Disciplina @relation(fields: [disciplinaId], references: [id], onDelete: Cascade)
+}
+
+model Evento {
+  id           Int      @id @default(autoincrement())
+  disciplinaId Int?
+  titulo       String
+  data         DateTime
+
+  disciplina Disciplina? @relation(fields: [disciplinaId], references: [id], onDelete: SetNull)
+}
+
+model Aviso {
+  id       Int      @id @default(autoincrement())
+  titulo   String
+  texto    String
+  criadoEm DateTime @default(now())
+}
+
+model Topico {
+  id           Int      @id @default(autoincrement())
+  disciplinaId Int
+  autorId      Int
+  titulo       String
+  texto        String
+  resolvido    Boolean  @default(false)
+  criadoEm     DateTime @default(now())
+
+  disciplina Disciplina @relation(fields: [disciplinaId], references: [id], onDelete: Cascade)
+  autor      Usuario    @relation(fields: [autorId], references: [id], onDelete: Cascade)
+  respostas  Resposta[]
+}
+
+model Resposta {
+  id       Int      @id @default(autoincrement())
+  topicoId Int
+  autorId  Int
+  texto    String
+  melhor   Boolean  @default(false)
+  criadoEm DateTime @default(now())
+
+  topico Topico  @relation(fields: [topicoId], references: [id], onDelete: Cascade)
+  autor  Usuario @relation(fields: [autorId], references: [id], onDelete: Cascade)
+}
