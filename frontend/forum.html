@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fórum - Plataforma EaD</title>
+<title>Fórum - Eduvare</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,35 +14,37 @@
     <main class="content">
       <!-- Lista -->
       <section id="vLista">
-        <div class="row" style="margin-bottom:14px">
-          <div><input id="busca" placeholder="Buscar dúvida..."></div>
-          <div><select id="fd"></select></div>
-          <div><select id="fs"><option value="">Todas</option><option value="a">Em aberto</option><option value="r">Resolvidas</option></select></div>
-          <button class="btn fit" id="novo">+ Nova dúvida</button>
+        <h1>Fórum de dúvidas</h1>
+        <p class="muted">Pergunte aos colegas e professores. Quem abriu a dúvida escolhe a melhor resposta.</p>
+        <div class="row" style="margin:32px 0 16px">
+          <div><label for="busca">Buscar</label><input id="busca" placeholder="Palavra do título ou da descrição"></div>
+          <div><label for="fd">Disciplina</label><select id="fd"></select></div>
+          <div><label for="fs">Situação</label><select id="fs"><option value="">Todas</option><option value="a">Em aberto</option><option value="r">Resolvidas</option></select></div>
+          <button class="btn fit" id="novo">Nova dúvida</button>
         </div>
-        <div id="topicos" class="grid"></div>
+        <div id="topicos" style="border-top:1px solid var(--line)"></div>
       </section>
 
       <!-- Nova dúvida -->
       <section id="vNovo" style="display:none">
-        <button class="btn sec sm" data-voltar>← Voltar</button>
-        <form class="card" id="fNovo" style="margin-top:12px">
+        <button class="btn sec sm" data-voltar>Voltar para a lista</button>
+        <form id="fNovo" style="margin-top:32px;max-width:640px">
           <h2>Nova dúvida</h2>
           <label for="nd">Disciplina</label><select id="nd"></select>
           <label for="nt">Título</label><input id="nt" required maxlength="120">
-          <label for="nx">Descreva sua dúvida</label><textarea id="nx" rows="5" required></textarea>
-          <button class="btn" style="margin-top:14px">Publicar</button>
+          <label for="nx">Descreva sua dúvida</label><textarea id="nx" rows="6" required></textarea>
+          <button class="btn" style="margin-top:24px">Publicar dúvida</button>
         </form>
       </section>
 
       <!-- Tópico -->
       <section id="vTopico" style="display:none">
-        <button class="btn sec sm" data-voltar>← Voltar</button>
-        <div class="card" style="margin-top:12px" id="tCorpo"></div>
-        <form class="card" id="fResp" style="margin-top:16px">
+        <button class="btn sec sm" data-voltar>Voltar para a lista</button>
+        <div style="margin-top:32px;max-width:720px" id="tCorpo"></div>
+        <form id="fResp" style="margin-top:40px;max-width:720px;border-top:1px solid var(--line);padding-top:28px">
           <h3>Sua resposta</h3>
-          <textarea id="rx" rows="3" required placeholder="Escreva uma resposta..."></textarea>
-          <button class="btn" style="margin-top:10px">Responder</button>
+          <textarea id="rx" rows="4" required placeholder="Escreva sua resposta"></textarea>
+          <button class="btn" style="margin-top:16px">Responder</button>
         </form>
       </section>
     </main>
@@ -55,20 +57,21 @@ let topicos = Store.get("forum", null) || JSON.parse(JSON.stringify(DATA.forum))
 const salvar = () => Store.set("forum", topicos);
 let aberto = null;
 
-$("#fd").innerHTML = `<option value="">Todas as disciplinas</option>` + DATA.disciplinas.map(d => `<option value="${d.id}">${esc(d.nome)}</option>`).join("");
+$("#fd").innerHTML = `<option value="">Todas</option>` + DATA.disciplinas.map(d => `<option value="${d.id}">${esc(d.nome)}</option>`).join("");
 $("#nd").innerHTML = DATA.disciplinas.map(d => `<option value="${d.id}">${esc(d.nome)}</option>`).join("");
 
 function ver(v) { ["vLista", "vNovo", "vTopico"].forEach(id => $("#" + id).style.display = id === v ? "block" : "none"); }
+const nResp = n => n === 1 ? "1 resposta" : n + " respostas";
 
 function lista() {
   const q = $("#busca").value.toLowerCase(), d = $("#fd").value, s = $("#fs").value;
   const l = topicos.filter(t => (!d || t.disc === d) && (!s || (s === "r") === t.resolvido) && (t.titulo + t.texto).toLowerCase().includes(q)).sort((a, b) => b.id - a.id);
   $("#topicos").innerHTML = l.length ? l.map(t => `
-    <div class="card topic" data-id="${t.id}">
-      <div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(t.titulo)}</h3>
+    <div class="topic" data-id="${t.id}">
+      <div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">${esc(t.titulo)}</h3>
         <span class="badge fit ${t.resolvido ? "ok" : "warn"}">${t.resolvido ? "Resolvida" : "Em aberto"}</span></div>
-      <p class="muted" style="margin:6px 0 0"><span class="dot" style="background:${disc(t.disc).cor}"></span>${esc(disc(t.disc).nome)} • ${esc(t.autor)} • ${fmtData(t.data)} • 💬 ${t.respostas.length}</p>
-    </div>`).join("") : `<div class="card empty">Nenhuma dúvida encontrada.</div>`;
+      <p class="muted" style="margin:6px 0 0"><span class="dot" style="background:${disc(t.disc).cor}"></span>${esc(disc(t.disc).nome)}, ${esc(t.autor)}, ${fmtData(t.data)}, ${nResp(t.respostas.length)}</p>
+    </div>`).join("") : `<div class="empty">Nenhuma dúvida encontrada. Publique a primeira em "Nova dúvida".</div>`;
   $$(".topic").forEach(el => el.onclick = () => abrir(+el.dataset.id));
 }
 
@@ -76,16 +79,16 @@ function abrir(id) {
   aberto = topicos.find(t => t.id === id);
   const t = aberto;
   $("#tCorpo").innerHTML = `
-    <div class="row" style="justify-content:space-between"><h2>${esc(t.titulo)}</h2>
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">${esc(t.titulo)}</h2>
       <span class="badge fit ${t.resolvido ? "ok" : "warn"}">${t.resolvido ? "Resolvida" : "Em aberto"}</span></div>
-    <p class="muted"><span class="dot" style="background:${disc(t.disc).cor}"></span>${esc(disc(t.disc).nome)} • ${esc(t.autor)} • ${fmtData(t.data)}</p>
-    <p>${esc(t.texto).replace(/\n/g, "<br>")}</p>
+    <p class="muted" style="margin-top:8px"><span class="dot" style="background:${disc(t.disc).cor}"></span>${esc(disc(t.disc).nome)}, ${esc(t.autor)}, ${fmtData(t.data)}</p>
+    <p style="margin-top:20px">${esc(t.texto).replace(/\n/g, "<br>")}</p>
     ${t.autor === DATA.aluno.nome ? `<button class="btn sec sm" id="toggleRes">${t.resolvido ? "Reabrir dúvida" : "Marcar como resolvida"}</button>` : ""}
-    <h3 style="margin-top:18px">${t.respostas.length} resposta(s)</h3>
+    <h3 style="margin-top:36px">${nResp(t.respostas.length)}</h3>
     ${t.respostas.map((r, i) => `<div class="reply ${r.melhor ? "best" : ""}">
       <b>${esc(r.autor)}</b> ${r.prof ? `<span class="badge">Professor</span>` : ""} ${r.melhor ? `<span class="badge ok">Melhor resposta</span>` : ""}
-      <span class="muted"> • ${fmtData(r.data)}</span><p style="margin:4px 0">${esc(r.texto)}</p>
-      ${t.autor === DATA.aluno.nome && !r.melhor ? `<button class="btn sec sm" data-melhor="${i}">Marcar como melhor</button>` : ""}</div>`).join("") || `<p class="muted">Seja o primeiro a responder.</p>`}`;
+      <span class="muted">${fmtData(r.data)}</span><p style="margin:6px 0 10px">${esc(r.texto)}</p>
+      ${t.autor === DATA.aluno.nome && !r.melhor ? `<button class="btn sec sm" data-melhor="${i}">Marcar como melhor resposta</button>` : ""}</div>`).join("") || `<p class="muted">Ainda sem respostas. Você pode ser o primeiro.</p>`}`;
   const tg = $("#toggleRes"); if (tg) tg.onclick = () => { t.resolvido = !t.resolvido; salvar(); abrir(id); };
   $$("[data-melhor]").forEach(b => b.onclick = () => { t.respostas.forEach((r, i) => r.melhor = i == b.dataset.melhor); t.resolvido = true; salvar(); abrir(id); });
   ver("vTopico");

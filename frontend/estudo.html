@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ferramentas de estudo - Plataforma EaD</title>
+<title>Ferramentas de estudo - Eduvare</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,10 +12,12 @@
   <div class="main">
     <header id="topbar"></header>
     <main class="content">
-      <div class="grid g2">
+      <h1>Ferramentas de estudo</h1>
+      <p class="muted">Tudo aqui fica salvo só neste navegador.</p>
+      <div class="grid g2" style="margin-top:32px">
 
         <!-- Pomodoro -->
-        <section class="card">
+        <section class="bloco">
           <h2>Temporizador Pomodoro</h2>
           <div class="tabs" id="modos">
             <button class="tab on" data-m="25">Foco 25</button>
@@ -23,46 +25,45 @@
             <button class="tab" data-m="15">Pausa longa 15</button>
           </div>
           <div class="timer" id="tempo">25:00</div>
-          <div class="row" style="justify-content:center;margin-top:10px">
+          <div class="row">
             <button class="btn fit" id="ini">Iniciar</button>
             <button class="btn sec fit" id="zer">Reiniciar</button>
           </div>
-          <p class="muted" style="text-align:center">Ciclos de foco concluídos hoje: <b id="ciclos">0</b></p>
+          <p class="muted" style="margin-top:16px">Ciclos de foco concluídos hoje: <b id="ciclos">0</b></p>
         </section>
 
         <!-- Calculadora -->
-        <section class="card">
-          <h2>Quanto preciso tirar?</h2>
-          <p class="muted">Calcule a nota necessária no 4º bimestre para atingir a média mínima (6,0).</p>
+        <section class="bloco">
+          <h2>Quanto preciso tirar</h2>
+          <p class="muted">Calcula a nota necessária nos bimestres restantes para chegar à média mínima (6,0).</p>
           <label for="cd">Disciplina</label><select id="cd"></select>
-          <button class="btn" id="calc" style="margin-top:12px">Calcular</button>
-          <p id="res" style="margin-top:12px"></p>
-          <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
-          <h3>Simulador livre</h3>
-          <div class="row"><input id="s1" type="number" min="0" max="10" step="0.1" placeholder="1º"><input id="s2" type="number" min="0" max="10" step="0.1" placeholder="2º"><input id="s3" type="number" min="0" max="10" step="0.1" placeholder="3º"><input id="s4" type="number" min="0" max="10" step="0.1" placeholder="4º"></div>
-          <p id="sres" class="muted" style="margin-top:8px">Preencha as notas para ver a média.</p>
+          <button class="btn" id="calc" style="margin-top:16px">Calcular</button>
+          <p id="res" style="margin-top:16px"></p>
+          <h3 style="margin-top:32px">Simulador livre</h3>
+          <div class="row"><input id="s1" type="number" min="0" max="10" step="0.1" placeholder="1º bim." aria-label="Nota do 1º bimestre"><input id="s2" type="number" min="0" max="10" step="0.1" placeholder="2º bim." aria-label="Nota do 2º bimestre"><input id="s3" type="number" min="0" max="10" step="0.1" placeholder="3º bim." aria-label="Nota do 3º bimestre"><input id="s4" type="number" min="0" max="10" step="0.1" placeholder="4º bim." aria-label="Nota do 4º bimestre"></div>
+          <p id="sres" class="muted" style="margin-top:12px">Preencha as notas para ver a média.</p>
         </section>
 
         <!-- Flashcards -->
-        <section class="card">
+        <section class="bloco">
           <h2>Flashcards</h2>
-          <div class="flash" id="fl">Clique para virar</div>
-          <div class="row" style="margin-top:10px;justify-content:space-between">
-            <button class="btn sec sm fit" id="fa">◀</button>
-            <span class="muted" id="fc"></span>
-            <button class="btn sec sm fit" id="fn">▶</button>
+          <div class="flash" id="fl" tabindex="0" role="button" aria-label="Virar cartão">Clique para virar</div>
+          <div class="row" style="margin-top:16px;align-items:center">
+            <button class="btn sec sm fit" id="fa">Anterior</button>
+            <span class="muted fit" id="fc"></span>
+            <button class="btn sec sm fit" id="fn">Próximo</button>
           </div>
-          <form id="fForm" style="margin-top:12px">
-            <div class="row"><input id="fq" placeholder="Pergunta / termo" required><input id="fr" placeholder="Resposta" required><button class="btn fit sm">Adicionar</button></div>
+          <form id="fForm" style="margin-top:24px">
+            <div class="row"><input id="fq" placeholder="Pergunta ou termo" aria-label="Pergunta ou termo" required><input id="fr" placeholder="Resposta" aria-label="Resposta" required><button class="btn fit">Adicionar cartão</button></div>
           </form>
-          <button class="btn sec sm" id="fdel" style="margin-top:8px">Excluir cartão atual</button>
+          <button class="btn sec sm" id="fdel" style="margin-top:12px">Excluir cartão atual</button>
         </section>
 
         <!-- Tarefas -->
-        <section class="card">
+        <section class="bloco">
           <h2>Lista de estudos</h2>
-          <form id="tForm" class="row"><input id="tx" placeholder="Ex.: Revisar funções do 2º grau" required><button class="btn fit">Adicionar</button></form>
-          <ul class="list" id="todos" style="margin-top:8px"></ul>
+          <form id="tForm" class="row"><input id="tx" placeholder="Revisar funções do 2º grau" aria-label="Nova tarefa" required><button class="btn fit">Adicionar</button></form>
+          <ul class="list" id="todos" style="margin-top:12px"></ul>
         </section>
 
       </div>
@@ -91,7 +92,7 @@ $("#ini").onclick = () => {
     if (restante <= 0) {
       parar(); restante = minutos * 60; mostra();
       if (modoFoco) { ciclos++; Store.set("ciclos_" + hoje, ciclos); $("#ciclos").textContent = ciclos; }
-      alert(modoFoco ? "Foco concluído! Faça uma pausa." : "Pausa terminada. Hora de voltar!");
+      alert(modoFoco ? "Foco concluído. Faça uma pausa." : "Pausa terminada. Hora de voltar.");
     }
   }, 1000);
 };
@@ -106,8 +107,8 @@ $("#calc").onclick = () => {
   if (faltam === 0) t = `Todas as notas já foram lançadas. Média final: <b>${f1(soma / 4)}</b>.`;
   else {
     const need = (alvo - soma) / faltam;
-    t = need <= 0 ? `✅ Você já garantiu a média em <b>${esc(d.nome)}</b>.`
-      : need > 10 ? `⚠️ Em <b>${esc(d.nome)}</b> não é mais possível atingir ${DATA.mediaMinima},0 só com as notas restantes. Procure a recuperação.`
+    t = need <= 0 ? `Você já garantiu a média em <b>${esc(d.nome)}</b>.`
+      : need > 10 ? `Em <b>${esc(d.nome)}</b> não dá mais para chegar a ${DATA.mediaMinima},0 só com as notas restantes. Procure a recuperação.`
       : `Em <b>${esc(d.nome)}</b> você precisa de <b>${f1(need)}</b> ${faltam > 1 ? "em cada um dos " + faltam + " bimestres restantes" : "no bimestre restante"}.`;
   }
   $("#res").innerHTML = t;
@@ -129,10 +130,11 @@ function card() {
   if (!cards.length) { $("#fl").textContent = "Sem cartões. Adicione um abaixo."; $("#fc").textContent = "0 / 0"; return; }
   ci = (ci + cards.length) % cards.length;
   $("#fl").textContent = virado ? cards[ci].a : cards[ci].q;
-  $("#fl").style.background = virado ? "rgba(21,128,61,.08)" : "";
+  $("#fl").style.borderColor = virado ? "var(--ok)" : "";
   $("#fc").textContent = `${ci + 1} / ${cards.length}`;
 }
 $("#fl").onclick = () => { virado = !virado; card(); };
+$("#fl").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); virado = !virado; card(); } };
 $("#fa").onclick = () => { ci--; virado = false; card(); };
 $("#fn").onclick = () => { ci++; virado = false; card(); };
 $("#fForm").onsubmit = e => { e.preventDefault(); cards.push({ q: $("#fq").value.trim(), a: $("#fr").value.trim() }); Store.set("cards", cards); e.target.reset(); ci = cards.length - 1; virado = false; card(); };
@@ -141,7 +143,7 @@ $("#fdel").onclick = () => { if (!cards.length) return; cards.splice(ci, 1); Sto
 /* ---------- Tarefas ---------- */
 let todos = Store.get("todos", []);
 function lista() {
-  $("#todos").innerHTML = todos.length ? todos.map((t, i) => `<li class="todo ${t.ok ? "done" : ""}"><label style="display:flex;gap:8px;margin:0;font-weight:400;align-items:center;flex:1"><input type="checkbox" style="width:auto" data-i="${i}" ${t.ok ? "checked" : ""}><span>${esc(t.t)}</span></label><button class="btn sec sm" data-d="${i}" aria-label="Remover">✕</button></li>`).join("") : `<li class="muted">Nenhuma tarefa ainda.</li>`;
+  $("#todos").innerHTML = todos.length ? todos.map((t, i) => `<li class="todo ${t.ok ? "done" : ""}"><label style="display:flex;gap:10px;margin:0;font-weight:400;align-items:center;flex:1"><input type="checkbox" data-i="${i}" ${t.ok ? "checked" : ""}><span>${esc(t.t)}</span></label><button class="btn sec sm" data-d="${i}" aria-label="Remover tarefa">Remover</button></li>`).join("") : `<li class="muted">Nenhuma tarefa ainda. Anote a primeira acima.</li>`;
   $$("[data-i]").forEach(c => c.onchange = () => { todos[c.dataset.i].ok = c.checked; Store.set("todos", todos); lista(); });
   $$("[data-d]").forEach(b => b.onclick = () => { todos.splice(b.dataset.d, 1); Store.set("todos", todos); lista(); });
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Videoaulas - Plataforma EaD</title>
+<title>Videoaulas - Eduvare</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,23 +13,23 @@
     <header id="topbar"></header>
     <main class="content">
       <div class="tabs" id="filtro"></div>
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
-        <section style="grid-column:span 2;min-width:0" id="colPlayer">
+      <div class="split">
+        <section>
           <div class="player" id="player"></div>
-          <div class="card" style="margin-top:14px">
+          <div style="margin-top:32px">
             <h2 id="aTitulo"></h2>
             <p class="muted" id="aInfo"></p>
-            <div class="row" style="margin-top:10px">
+            <div class="row" style="margin-top:20px">
               <button class="btn fit" id="btnConcluir"></button>
-              <button class="btn sec fit" id="btnProx">Próxima aula ▶</button>
+              <button class="btn sec fit" id="btnProx">Próxima aula</button>
             </div>
             <label for="anot">Anotações</label>
-            <textarea id="anot" rows="4" placeholder="Escreva aqui (salvo automaticamente neste navegador)"></textarea>
+            <textarea id="anot" rows="5" placeholder="Salvas automaticamente neste navegador"></textarea>
           </div>
         </section>
-        <aside class="card" style="min-width:0;align-self:start">
+        <aside>
           <h2>Aulas</h2>
-          <div class="progress" style="margin-bottom:8px"><i id="prog" style="width:0"></i></div>
+          <div class="progress" style="margin-bottom:10px"><i id="prog" style="width:0"></i></div>
           <p class="muted" id="progTxt"></p>
           <div id="lista"></div>
         </aside>
@@ -63,8 +63,8 @@ function renderLista() {
   $("#lista").innerHTML = l.length ? l.map(a => `
     <div class="lesson ${a.id === atual.id ? "on" : ""} ${concl.includes(a.id) ? "done" : ""}" data-id="${a.id}">
       <div class="chk">${concl.includes(a.id) ? "✓" : ""}</div>
-      <div><div>${esc(a.titulo)}</div><div class="muted">${esc(disc(a.disc).nome)} • ${a.duracao}</div></div>
-    </div>`).join("") : `<div class="empty">Nenhuma aula.</div>`;
+      <div><div>${esc(a.titulo)}</div><div class="muted">${esc(disc(a.disc).nome)}, ${a.duracao}</div></div>
+    </div>`).join("") : `<div class="empty">Nenhuma aula nesta disciplina.</div>`;
   $$(".lesson").forEach(el => el.onclick = () => abrir(DATA.aulas.find(a => a.id == el.dataset.id)));
 }
 
@@ -73,10 +73,10 @@ function abrir(a) {
   const d = disc(a.disc);
   $("#player").innerHTML = a.youtube
     ? `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(a.youtube)}" allowfullscreen title="${esc(a.titulo)}"></iframe>`
-    : `<div><div style="font-size:3rem">▶️</div><b>${esc(a.titulo)}</b><br><span style="opacity:.7">Vídeo a ser vinculado (campo "youtube" em data.js)</span></div>`;
+    : `<div class="ph"><b>${esc(a.titulo)}</b><br><span style="opacity:.7">Esta aula ainda não tem vídeo vinculado.</span></div>`;
   $("#aTitulo").textContent = a.titulo;
-  $("#aInfo").innerHTML = `<span class="dot" style="background:${d.cor}"></span>${esc(d.nome)} • ${esc(d.prof)} • ${a.duracao}`;
-  $("#btnConcluir").textContent = concl.includes(a.id) ? "✓ Concluída (desmarcar)" : "Marcar como concluída";
+  $("#aInfo").innerHTML = `<span class="dot" style="background:${d.cor}"></span>${esc(d.nome)}, ${esc(d.prof)}, ${a.duracao}`;
+  $("#btnConcluir").textContent = concl.includes(a.id) ? "Concluída (desmarcar)" : "Marcar como concluída";
   $("#anot").value = Store.get("anot_" + a.id, "");
   renderLista();
 }

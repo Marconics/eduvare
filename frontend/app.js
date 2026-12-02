@@ -1,16 +1,16 @@
 /* Utilitários e layout compartilhado */
 const Store = {
-  get(k, def) { try { const v = localStorage.getItem("ead_" + k); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
-  set(k, v) { try { localStorage.setItem("ead_" + k, JSON.stringify(v)); } catch (e) {} }
+  get(k, def) { try { const v = localStorage.getItem("eduvare_" + k); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
+  set(k, v) { try { localStorage.setItem("eduvare_" + k, JSON.stringify(v)); } catch (e) {} }
 };
 
 const PAGES = [
-  ["painel.html", "", "Painel"],
-  ["aulas.html", "", "Videoaulas"],
-  ["materiais.html", "", "Materiais"],
-  ["forum.html", "", "Fórum de dúvidas"],
-  ["notas.html", "", "Notas e frequência"],
-  ["estudo.html", "", "Ferramentas de estudo"]
+  ["painel.html", "Painel"],
+  ["aulas.html", "Videoaulas"],
+  ["materiais.html", "Materiais"],
+  ["forum.html", "Fórum de dúvidas"],
+  ["notas.html", "Notas e frequência"],
+  ["estudo.html", "Ferramentas de estudo"]
 ];
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -45,18 +45,17 @@ function montarLayout() {
   exigirLogin();
   const atual = location.pathname.split("/").pop() || "painel.html";
   $("#sidebar").innerHTML = `
-    <div class="brand"><span>EaD</span> Plataforma</div>
-    <nav>${PAGES.map(p => `<a href="${p[0]}" class="${p[0] === atual ? "active" : ""}">${p[1]} ${p[2]}</a>`).join("")}</nav>
+    <div class="brand">Eduvare</div>
+    <nav>${PAGES.map(p => `<a href="${p[0]}" class="${p[0] === atual ? "active" : ""}">${p[1]}</a>`).join("")}</nav>
     <div class="bottom">
-      <a href="#" id="tema" style="display:block;padding:10px 12px;color:var(--side-t)">Alternar tema</a>
-      <a href="#" id="sair" style="display:block;padding:10px 12px;color:var(--side-t)">Sair</a>
+      <a href="#" id="tema">Alternar tema</a>
+      <a href="#" id="sair">Sair</a>
     </div>`;
-  const titulo = (PAGES.find(p => p[0] === atual) || [0, 0, "Painel"])[2];
+  const titulo = atual === "painel.html" ? "" : (PAGES.find(p => p[0] === atual) || [0, ""])[1];
   $("#topbar").innerHTML = `
-    <button class="btn sec sm" id="menuBtn" aria-label="Abrir menu">☰</button>
+    <button class="btn sec sm" id="menuBtn" aria-label="Abrir menu">Menu</button>
     <div class="title">${titulo}</div>
-    <div class="user"><div style="text-align:right;line-height:1.2"><b>${esc(DATA.aluno.nome)}</b><br><span class="muted">RA ${DATA.aluno.ra}</span></div>
-    <div class="avatar">${DATA.aluno.nome[0]}</div></div>`;
+    <div class="user"><b>${esc(DATA.aluno.nome)}</b><br><span class="muted">RA ${DATA.aluno.ra}</span></div>`;
   $("#menuBtn").onclick = () => $("#sidebar").classList.toggle("open");
   $("#sair").onclick = e => { e.preventDefault(); Store.set("logado", false); location.href = "index.html"; };
   $("#tema").onclick = e => { e.preventDefault(); document.body.classList.toggle("dark"); Store.set("dark", document.body.classList.contains("dark")); };

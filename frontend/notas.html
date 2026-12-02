@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Notas - Plataforma EaD</title>
+<title>Notas - Eduvare</title>
 <link rel="stylesheet" href="style.css">
 <style>@media print{#sidebar,#topbar,.noprint{display:none!important}.content{padding:0}}</style>
 </head>
@@ -13,23 +13,21 @@
   <div class="main">
     <header id="topbar"></header>
     <main class="content">
-      <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:40px">
         <div><h1>Boletim 2026</h1><p class="muted" id="cab"></p></div>
         <button class="btn sec fit noprint" onclick="print()">Imprimir boletim</button>
       </div>
-      <div class="card">
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>Disciplina</th><th class="c">1º Bim</th><th class="c">2º Bim</th><th class="c">3º Bim</th><th class="c">4º Bim</th><th class="c">Média</th><th class="c">Faltas</th><th class="c">Freq.</th><th>Situação</th></tr></thead>
-            <tbody id="tb"></tbody>
-          </table>
-        </div>
-        <p class="muted" id="legenda" style="margin-bottom:0"></p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Disciplina</th><th class="c">1º bim.</th><th class="c">2º bim.</th><th class="c">3º bim.</th><th class="c">4º bim.</th><th class="c">Média</th><th class="c">Faltas</th><th class="c">Freq.</th><th>Situação</th></tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
       </div>
-      <div class="card" style="margin-top:16px">
-        <h2>Evolução por bimestre</h2>
+      <p class="muted" id="legenda" style="margin-top:16px;max-width:70ch"></p>
+      <section class="bloco" style="margin-top:48px">
+        <h2>Sua média por bimestre</h2>
         <div id="evo"></div>
-      </div>
+      </section>
     </main>
   </div>
 </div>
@@ -37,7 +35,7 @@
 <script src="app.js"></script>
 <script>
 const A = DATA.aluno;
-$("#cab").textContent = `${A.nome} • RA ${A.ra} • ${A.curso} • ${A.turma}`;
+$("#cab").textContent = `${A.nome}, RA ${A.ra}, ${A.curso}, ${A.turma}`;
 const cel = n => `<td class="c ${n !== null && n < DATA.mediaMinima ? "nota-low" : ""}">${f1(n)}</td>`;
 $("#tb").innerHTML = DATA.disciplinas.map(d => {
   const m = media(d), f = freq(d), [s, cls] = situacao(d);
@@ -47,13 +45,13 @@ $("#tb").innerHTML = DATA.disciplinas.map(d => {
     <td class="c">${d.faltas}</td><td class="c ${f < DATA.frequenciaMinima ? "nota-low" : ""}">${f.toFixed(0)}%</td>
     <td><span class="badge ${cls}">${s}</span></td></tr>`;
 }).join("");
-$("#legenda").textContent = `Média mínima: ${DATA.mediaMinima},0 • Frequência mínima: ${DATA.frequenciaMinima}% • Notas em vermelho estão abaixo da média. Média calculada com as notas já lançadas.`;
+$("#legenda").textContent = `Média mínima: ${DATA.mediaMinima},0. Frequência mínima: ${DATA.frequenciaMinima}%. Notas em vermelho estão abaixo da média. A média usa apenas as notas já lançadas.`;
 
-const nomes = ["1º Bim", "2º Bim", "3º Bim"];
+const nomes = ["1º bimestre", "2º bimestre", "3º bimestre"];
 $("#evo").innerHTML = nomes.map((n, i) => {
   const v = DATA.disciplinas.map(d => d.notas[i]).filter(x => x !== null);
   const m = v.reduce((a, b) => a + b, 0) / v.length;
-  return `<div class="bar"><div class="l">${n} (turma: você)</div><div class="t"><i style="width:${m * 10}%;background:var(--accent)"></i></div><b>${f1(m)}</b></div>`;
+  return `<div class="bar"><div class="l">${n}</div><div class="t"><i style="width:${m * 10}%;background:var(--accent)"></i></div><b>${f1(m)}</b></div>`;
 }).join("");
 </script>
 </body>

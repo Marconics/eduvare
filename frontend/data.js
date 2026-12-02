@@ -15,12 +15,12 @@ const DATA = {
   frequenciaMinima: 75,
 
   disciplinas: [
-    { id: "port", nome: "Língua Portuguesa", prof: "Profa. Marta Lima", cor: "#b20e1e", notas: [7.5, 8.0, 6.5, null], faltas: 3, aulas: 40 },
-    { id: "mat", nome: "Matemática", prof: "Prof. Rogério Alves", cor: "#0f4c81", notas: [5.0, 6.0, 4.5, null], faltas: 6, aulas: 40 },
-    { id: "prog", nome: "Programação Web", prof: "Prof. Carlos Nunes", cor: "#15803d", notas: [9.0, 8.5, 9.5, null], faltas: 1, aulas: 60 },
-    { id: "bd", nome: "Banco de Dados", prof: "Profa. Helena Souza", cor: "#7c3aed", notas: [7.0, 6.5, null, null], faltas: 2, aulas: 40 },
-    { id: "hist", nome: "História", prof: "Prof. Paulo Ramos", cor: "#b45309", notas: [8.0, 7.0, 7.5, null], faltas: 4, aulas: 30 },
-    { id: "ing", nome: "Inglês Técnico", prof: "Profa. Joana Reis", cor: "#0e7490", notas: [6.0, 7.5, 8.0, null], faltas: 0, aulas: 30 }
+    { id: "port", nome: "Língua Portuguesa", prof: "Profa. Marta Lima", cor: "#1f6b4a", notas: [7.5, 8.0, 6.5, null], faltas: 3, aulas: 40 },
+    { id: "mat", nome: "Matemática", prof: "Prof. Rogério Alves", cor: "#6b8f2a", notas: [5.0, 6.0, 4.5, null], faltas: 6, aulas: 40 },
+    { id: "prog", nome: "Programação Web", prof: "Prof. Carlos Nunes", cor: "#0f7a6b", notas: [9.0, 8.5, 9.5, null], faltas: 1, aulas: 60 },
+    { id: "bd", nome: "Banco de Dados", prof: "Profa. Helena Souza", cor: "#3f5e4a", notas: [7.0, 6.5, null, null], faltas: 2, aulas: 40 },
+    { id: "hist", nome: "História", prof: "Prof. Paulo Ramos", cor: "#b08a1e", notas: [8.0, 7.0, 7.5, null], faltas: 4, aulas: 30 },
+    { id: "ing", nome: "Inglês Técnico", prof: "Profa. Joana Reis", cor: "#4fa37a", notas: [6.0, 7.5, 8.0, null], faltas: 0, aulas: 30 }
   ],
 
   aulas: [
@@ -53,7 +53,7 @@ const DATA = {
   ],
 
   eventos: [
-    { data: "2026-12-02", titulo: "Entrega final - Plataforma EaD", disc: "prog" },
+    { data: "2026-12-02", titulo: "Entrega final - Eduvare", disc: "prog" },
     { data: "2026-12-05", titulo: "Prova de Matemática (recuperação)", disc: "mat" },
     { data: "2026-12-09", titulo: "Entrega: modelagem de banco de dados", disc: "bd" },
     { data: "2026-12-12", titulo: "Seminário de História", disc: "hist" }
