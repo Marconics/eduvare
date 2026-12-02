@@ -1,174 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<<<<<<< Updated upstream
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Entrar - Eduvare</title>
 <link rel="stylesheet" href="style.css">
-=======
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Entrar - Plataforma EaD</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Arial, sans-serif;
-        }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #1B2337;
-            padding: 20px;
-        }
-
-        .login {
-            width: 100%;
-            max-width: 420px;
-        }
-
-        .card {
-            background: #ffffff;
-            padding: 42px 36px;
-            border-radius: 18px;
-            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
-            animation: aparecer 0.5s ease;
-        }
-
-        @keyframes aparecer {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .logo {
-            width: 65px;
-            height: 65px;
-            margin: 0 auto 18px;
-            background: #e9f0ff;
-            color: #2455a4;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 30px;
-            font-weight: bold;
-        }
-
-        h1 {
-            color: #172b4d;
-            text-align: center;
-            font-size: 27px;
-            margin-bottom: 10px;
-        }
-
-        .muted {
-            color: #7b8495;
-            text-align: center;
-            font-size: 14px;
-            margin-bottom: 32px;
-        }
-
-        label {
-            display: block;
-            color: #34415a;
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        input {
-            width: 100%;
-            padding: 14px 15px;
-            margin-bottom: 22px;
-            border: 1px solid #dce2ec;
-            border-radius: 9px;
-            outline: none;
-            font-size: 15px;
-            color: #25334d;
-            background: #fafbfe;
-            transition: 0.2s;
-        }
-
-        input:focus {
-            border-color: #356ac2;
-            background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(53, 106, 194, 0.12);
-        }
-
-        input::placeholder {
-            color: #aab2c0;
-        }
-
-        .btn {
-            width: 100%;
-            padding: 15px;
-            border: none;
-            border-radius: 9px;
-            background: linear-gradient(135deg, #2455a4, #3676d5);
-            color: #ffffff;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.25s;
-            margin-top: 4px;
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(36, 85, 164, 0.3);
-        }
-
-        .btn:active {
-            transform: scale(0.98);
-        }
-
-        .nota-low {
-            display: none;
-            color: #d93030;
-            background: #fff0f0;
-            border-radius: 7px;
-            padding: 11px;
-            font-size: 13px;
-            margin-bottom: 12px;
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 25px;
-            color: #929bad;
-            font-size: 12px;
-        }
-
-        @media (max-width: 480px) {
-            .card {
-                padding: 35px 24px;
-            }
-
-            h1 {
-                font-size: 24px;
-            }
-        }
-    </style>
->>>>>>> Stashed changes
 </head>
-
 <body>
-
 <div class="login">
-<<<<<<< Updated upstream
   <aside class="login-side">
     <div class="brand">Eduvare</div>
     <p>Videoaulas, materiais, fórum de dúvidas e boletim no mesmo lugar.</p>
@@ -185,56 +24,10 @@
       <button class="btn" style="margin-top:28px">Entrar</button>
     </form>
   </main>
-=======
-    <form class="card" id="f">
-
-        <div class="logo">EaD</div>
-
-        <h1>Plataforma EaD</h1>
-
-        <p class="muted">
-            Acesse sua conta para continuar
-        </p>
-
-        <label for="ra">RA / Usuário</label>
-        <input
-            id="ra"
-            name="ra"
-            type="text"
-            required
-            autocomplete="username"
-            placeholder="Ex.: 2026001234"
-        >
-
-        <label for="senha">Senha</label>
-        <input
-            id="senha"
-            name="senha"
-            type="password"
-            required
-            autocomplete="current-password"
-            placeholder="Digite sua senha"
-        >
-
-        <p id="erro" class="nota-low" role="alert"></p>
-
-        <button class="btn" type="submit">
-            Entrar na plataforma
-        </button>
-
-        <div class="footer">
-            Plataforma de Ensino a Distância
-        </div>
-
-    </form>
->>>>>>> Stashed changes
 </div>
-
 <script src="data.js"></script>
 <script src="app.js"></script>
-
 <script>
-<<<<<<< Updated upstream
 if (Store.get("logado", false)) location.replace("painel.html");
 $("#f").addEventListener("submit", e => {
   e.preventDefault();
@@ -242,33 +35,6 @@ $("#f").addEventListener("submit", e => {
   Store.set("logado", true);
   location.href = "painel.html";
 });
-=======
-    // Verifica se o usuário já está logado
-    if (Store.get("logado", false)) {
-        location.replace("painel.html");
-    }
-
-    // Realiza o login
-    $("#f").addEventListener("submit", e => {
-        e.preventDefault();
-
-        const senha = $("#senha").value;
-        const erro = $("#erro");
-
-        erro.style.display = "none";
-
-        if (senha.length < 4) {
-            erro.textContent = "A senha deve ter pelo menos 4 caracteres.";
-            erro.style.display = "block";
-            return;
-        }
-
-        Store.set("logado", true);
-
-        location.href = "painel.html";
-    });
->>>>>>> Stashed changes
 </script>
-
 </body>
 </html>
