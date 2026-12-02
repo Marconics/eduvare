@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel - Plataforma EaD</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="main">
+    <header id="topbar"></header>
+    <main class="content">
+      <h1 id="ola"></h1>
+      <p class="muted" id="info"></p>
+      <div class="grid g4" id="stats" style="margin:16px 0"></div>
+      <div class="grid g2">
+        <section class="card"><h2>Próximas entregas e provas</h2><ul class="list" id="eventos"></ul></section>
+        <section class="card"><h2>Avisos</h2><ul class="list" id="avisos"></ul></section>
+        <section class="card"><h2>Continuar</h2><div id="continue"></div></section>
+        <section class="card"><h2>Médias por disciplina</h2><div id="barras"></div></section>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+const A = DATA.aluno;
+$("#ola").textContent = "Olá, " + A.nome.split(" ")[0] + "!";
+$("#info").textContent = A.curso + " • " + A.turma;
+
+const meds = DATA.disciplinas.map(media).filter(m => m !== null);
+const geral = meds.reduce((a, b) => a + b, 0) / meds.length;
+const concl = Store.get("concluidas", []);
+const pctAulas = Math.round(concl.length / DATA.aulas.length * 100);
+const freqMedia = DATA.disciplinas.reduce((a, d) => a + freq(d), 0) / DATA.disciplinas.length;
+const risco = DATA.disciplinas.filter(d => { const m = media(d); return m !== null && m < DATA.mediaMinima; }).length;
+
+$("#stats").innerHTML = `
+  <div class="card stat"><div class="muted">Média geral</div><div class="n">${f1(geral)}</div></div>
+  <div class="card stat"><div class="muted">Frequência média</div><div class="n">${freqMedia.toFixed(0)}%</div></div>
+  <div class="card stat"><div class="muted">Videoaulas concluídas</div><div class="n">${pctAulas}%</div><div class="progress"><i style="width:${pctAulas}%"></i></div></div>
+  <div class="card stat"><div class="muted">Disciplinas em atenção</div><div class="n" style="color:${risco ? "var(--bad)" : "var(--ok)"}">${risco}</div></div>`;
+
+$("#eventos").innerHTML = DATA.eventos.map(e => `<li><span><span class="dot" style="background:${disc(e.disc).cor}"></span>${esc(e.titulo)}</span><span class="badge">${fmtData(e.data)}</span></li>`).join("");
+$("#avisos").innerHTML = DATA.avisos.map(a => `<li><span><b>${esc(a.titulo)}</b><br><span class="muted">${esc(a.texto)}</span></span><span class="muted">${fmtData(a.data)}</span></li>`).join("");
+
+const prox = DATA.aulas.find(a => !concl.includes(a.id));
+$("#continue").innerHTML = prox
+  ? `<p><b>${esc(prox.titulo)}</b><br><span class="muted">${esc(disc(prox.disc).nome)} • ${prox.duracao}</span></p><a class="btn" href="aulas.html?aula=${prox.id}">Assistir agora</a>`
+  : `<p class="empty">Você concluiu todas as aulas! 🎉</p>`;
+
+$("#barras").innerHTML = DATA.disciplinas.map(d => { const m = media(d); return `<div class="bar"><div class="l">${esc(d.nome)}</div><div class="t"><i style="width:${(m || 0) * 10}%;background:${m !== null && m < DATA.mediaMinima ? "var(--bad)" : d.cor}"></i></div><b>${f1(m)}</b></div>`; }).join("");
+</script>
+</body>
+</html>

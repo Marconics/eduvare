@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Materiais - Plataforma EaD</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="main">
+    <header id="topbar"></header>
+    <main class="content">
+      <div class="card">
+        <div class="row">
+          <div><label for="busca">Buscar</label><input id="busca" placeholder="Digite o nome do material..."></div>
+          <div><label for="fd">Disciplina</label><select id="fd"></select></div>
+          <div><label for="ft">Tipo</label><select id="ft"></select></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Material</th><th>Disciplina</th><th>Tipo</th><th>Publicado</th><th>Tamanho</th><th></th></tr></thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+        <div id="vazio" class="empty" style="display:none">Nenhum material encontrado.</div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+const icone = { PDF: "📄", Slides: "📊", Código: "💻", Imagem: "🖼️" };
+const tipos = [...new Set(DATA.materiais.map(m => m.tipo))];
+$("#fd").innerHTML = `<option value="">Todas</option>` + DATA.disciplinas.map(d => `<option value="${d.id}">${esc(d.nome)}</option>`).join("");
+$("#ft").innerHTML = `<option value="">Todos</option>` + tipos.map(t => `<option>${t}</option>`).join("");
+
+function render() {
+  const q = $("#busca").value.toLowerCase(), d = $("#fd").value, t = $("#ft").value;
+  const l = DATA.materiais.filter(m => (!d || m.disc === d) && (!t || m.tipo === t) && m.titulo.toLowerCase().includes(q));
+  $("#tb").innerHTML = l.map(m => `<tr>
+    <td>${icone[m.tipo] || "📎"} <b>${esc(m.titulo)}</b></td>
+    <td><span class="dot" style="background:${disc(m.disc).cor}"></span>${esc(disc(m.disc).nome)}</td>
+    <td><span class="badge">${m.tipo}</span></td><td>${fmtData(m.data)}</td><td>${m.tamanho}</td>
+    <td><a class="btn sm" href="#" onclick="alert('Download disponível após integração com o servidor de arquivos.');return false">Baixar</a></td></tr>`).join("");
+  $("#vazio").style.display = l.length ? "none" : "block";
+}
+["input", "change"].forEach(ev => ["busca", "fd", "ft"].forEach(id => document.getElementById(id).addEventListener(ev, render)));
+render();
+</script>
+</body>
+</html>

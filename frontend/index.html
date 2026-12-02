@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrar - Plataforma EaD</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="login">
+  <form class="card" id="f">
+    <h1>Plataforma EaD</h1>
+    <p class="muted" style="text-align:center">Acesse com seu RA e senha</p>
+    <label for="ra">RA / Usuário</label>
+    <input id="ra" required autocomplete="username" placeholder="Ex.: 2026001234">
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" required autocomplete="current-password" placeholder="••••••••">
+    <p id="erro" class="nota-low" style="display:none"></p>
+    <button class="btn" style="width:100%;justify-content:center;margin-top:16px">Entrar</button>
+  </form>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+if (Store.get("logado", false)) location.replace("painel.html");
+$("#f").addEventListener("submit", e => {
+  e.preventDefault();
+  if ($("#senha").value.length < 4) { const er = $("#erro"); er.textContent = "Senha deve ter ao menos 4 caracteres."; er.style.display = "block"; return; }
+  Store.set("logado", true);
+  location.href = "painel.html";
+});
+</script>
+</body>
+</html>

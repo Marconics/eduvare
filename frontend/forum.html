@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fórum - Plataforma EaD</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="main">
+    <header id="topbar"></header>
+    <main class="content">
+      <!-- Lista -->
+      <section id="vLista">
+        <div class="row" style="margin-bottom:14px">
+          <div><input id="busca" placeholder="Buscar dúvida..."></div>
+          <div><select id="fd"></select></div>
+          <div><select id="fs"><option value="">Todas</option><option value="a">Em aberto</option><option value="r">Resolvidas</option></select></div>
+          <button class="btn fit" id="novo">+ Nova dúvida</button>
+        </div>
+        <div id="topicos" class="grid"></div>
+      </section>
+
+      <!-- Nova dúvida -->
+      <section id="vNovo" style="display:none">
+        <button class="btn sec sm" data-voltar>← Voltar</button>
+        <form class="card" id="fNovo" style="margin-top:12px">
+          <h2>Nova dúvida</h2>
+          <label for="nd">Disciplina</label><select id="nd"></select>
+          <label for="nt">Título</label><input id="nt" required maxlength="120">
+          <label for="nx">Descreva sua dúvida</label><textarea id="nx" rows="5" required></textarea>
+          <button class="btn" style="margin-top:14px">Publicar</button>
+        </form>
+      </section>
+
+      <!-- Tópico -->
+      <section id="vTopico" style="display:none">
+        <button class="btn sec sm" data-voltar>← Voltar</button>
+        <div class="card" style="margin-top:12px" id="tCorpo"></div>
+        <form class="card" id="fResp" style="margin-top:16px">
+          <h3>Sua resposta</h3>
+          <textarea id="rx" rows="3" required placeholder="Escreva uma resposta..."></textarea>
+          <button class="btn" style="margin-top:10px">Responder</button>
+        </form>
+      </section>
+    </main>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+let topicos = Store.get("forum", null) || JSON.parse(JSON.stringify(DATA.forum));
+const salvar = () => Store.set("forum", topicos);
+let aberto = null;
+
+$("#fd").innerHTML = `<option value="">Todas as disciplinas</option>` + DATA.disciplinas.map(d => `<option value="${d.id}">${esc(d.nome)}</option>`).join("");
+$("#nd").innerHTML = DATA.disciplinas.map(d => `<option value="${d.id}">${esc(d.nome)}</option>`).join("");
+
+function ver(v) { ["vLista", "vNovo", "vTopico"].forEach(id => $("#" + id).style.display = id === v ? "block" : "none"); }
+
+function lista() {
+  const q = $("#busca").value.toLowerCase(), d = $("#fd").value, s = $("#fs").value;
+  const l = topicos.filter(t => (!d || t.disc === d) && (!s || (s === "r") === t.resolvido) && (t.titulo + t.texto).toLowerCase().includes(q)).sort((a, b) => b.id - a.id);
+  $("#topicos").innerHTML = l.length ? l.map(t => `
+    <div class="card topic" data-id="${t.id}">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(t.titulo)}</h3>
+        <span class="badge fit ${t.resolvido ? "ok" : "warn"}">${t.resolvido ? "Resolvida" : "Em aberto"}</span></div>
+      <p class="muted" style="margin:6px 0 0"><span class="dot" style="background:${disc(t.disc).cor}"></span>${esc(disc(t.disc).nome)} • ${esc(t.autor)} • ${fmtData(t.data)} • 💬 ${t.respostas.length}</p>
+    </div>`).join("") : `<div class="card empty">Nenhuma dúvida encontrada.</div>`;
+  $$(".topic").forEach(el => el.onclick = () => abrir(+el.dataset.id));
+}
+
+function abrir(id) {
+  aberto = topicos.find(t => t.id === id);
+  const t = aberto;
+  $("#tCorpo").innerHTML = `
+    <div class="row" style="justify-content:space-between"><h2>${esc(t.titulo)}</h2>
+      <span class="badge fit ${t.resolvido ? "ok" : "warn"}">${t.resolvido ? "Resolvida" : "Em aberto"}</span></div>
+    <p class="muted"><span class="dot" style="background:${disc(t.disc).cor}"></span>${esc(disc(t.disc).nome)} • ${esc(t.autor)} • ${fmtData(t.data)}</p>
+    <p>${esc(t.texto).replace(/\n/g, "<br>")}</p>
+    ${t.autor === DATA.aluno.nome ? `<button class="btn sec sm" id="toggleRes">${t.resolvido ? "Reabrir dúvida" : "Marcar como resolvida"}</button>` : ""}
+    <h3 style="margin-top:18px">${t.respostas.length} resposta(s)</h3>
+    ${t.respostas.map((r, i) => `<div class="reply ${r.melhor ? "best" : ""}">
+      <b>${esc(r.autor)}</b> ${r.prof ? `<span class="badge">Professor</span>` : ""} ${r.melhor ? `<span class="badge ok">Melhor resposta</span>` : ""}
+      <span class="muted"> • ${fmtData(r.data)}</span><p style="margin:4px 0">${esc(r.texto)}</p>
+      ${t.autor === DATA.aluno.nome && !r.melhor ? `<button class="btn sec sm" data-melhor="${i}">Marcar como melhor</button>` : ""}</div>`).join("") || `<p class="muted">Seja o primeiro a responder.</p>`}`;
+  const tg = $("#toggleRes"); if (tg) tg.onclick = () => { t.resolvido = !t.resolvido; salvar(); abrir(id); };
+  $$("[data-melhor]").forEach(b => b.onclick = () => { t.respostas.forEach((r, i) => r.melhor = i == b.dataset.melhor); t.resolvido = true; salvar(); abrir(id); });
+  ver("vTopico");
+}
+
+$("#fResp").onsubmit = e => {
+  e.preventDefault();
+  aberto.respostas.push({ autor: DATA.aluno.nome, prof: false, texto: $("#rx").value.trim(), data: new Date().toISOString().slice(0, 10), melhor: false });
+  $("#rx").value = ""; salvar(); abrir(aberto.id);
+};
+$("#fNovo").onsubmit = e => {
+  e.preventDefault();
+  const id = Math.max(0, ...topicos.map(t => t.id)) + 1;
+  topicos.push({ id, disc: $("#nd").value, autor: DATA.aluno.nome, titulo: $("#nt").value.trim(), texto: $("#nx").value.trim(), data: new Date().toISOString().slice(0, 10), resolvido: false, respostas: [] });
+  salvar(); e.target.reset(); lista(); ver("vLista");
+};
+$("#novo").onclick = () => ver("vNovo");
+$$("[data-voltar]").forEach(b => b.onclick = () => { lista(); ver("vLista"); });
+["busca", "fd", "fs"].forEach(id => document.getElementById(id).addEventListener("input", lista));
+lista();
+</script>
+</body>
+</html>
